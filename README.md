@@ -1,5 +1,7 @@
 # Repurposing Patent Workbench
 
+[![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/code-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) [![Content: CC BY-NC 4.0](https://img.shields.io/badge/content-CC%20BY--NC%204.0-lightgrey)](LICENSE-CONTENT.md)
+
 Companion tools for **_Repurposing Patent Playbook: Patent and Regulatory Strategy for New Uses of Existing Drugs_**.
 
 The book's Part VIII ("The Blueprint in Practice"), its workshop chapters and its appendices ask readers to build things: an IP audit, a filing decision record, an exclusivity calendar, a filing calendar, a patent-reading worksheet. This repository turns those exercises into working tools and fill-in templates, with cross-references to the chapters that explain each step.
@@ -98,4 +100,9 @@ Corrections to the law are welcome as issues or pull requests. Please cite the p
 
 ## Licence
 
-Code: MIT ([LICENSE](LICENSE)). Templates, checklists and documentation: CC BY 4.0 ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)). The book's text is not licensed by this repository.
+**Free for non-commercial use only.**
+
+- Code: [PolyForm Noncommercial License 1.0.0](LICENSE).
+- Templates, checklists, examples and documentation: [CC BY-NC 4.0](LICENSE-CONTENT.md).
+
+Personal study, teaching, academic research, and use by charities, public research organisations and government institutions are permitted. Commercial use, such as paid client work or use in a commercial product or service, needs a separate licence: contact the author through this repository's GitHub profile. The book's text is not licensed by this repository.

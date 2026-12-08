@@ -9,4 +9,4 @@
 - Records produced with these tools (for example, filing decision records) may be discoverable in litigation. Prepare them with counsel.
 - The examples are hypothetical teaching files, except where the book identifies a real patent or decision.
 
-The software is provided "as is", without warranty of any kind; see LICENSE.
+The software is provided "as is", without warranty of any kind, and for non-commercial use only; see LICENSE and LICENSE-CONTENT.md.
