@@ -22,7 +22,7 @@ Open [`docs/index.html`](docs/index.html) in any browser, or the GitHub Pages si
 
 ### Use it from the command line
 
-Python 3.9 or later. No other dependencies.
+Python 3.10 or later (3.9 also works). No other dependencies.
 
 ```bash
 git clone <this repository>
