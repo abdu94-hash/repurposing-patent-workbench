@@ -1,0 +1,5 @@
+id,type,label,covers,blocks,start,end,source,conditions
+three_yr,us_3yr,,Inhaled product for the lung disease,Generic inhaled product for the lung disease,2031-03-01,,Hypothetical (Table 23.2),
+orphan,us_orphan,,Same drug for the same approved use,Same drug approved for the lung disease,2031-03-01,,Hypothetical (Table 23.2),Designation and exclusive approval recorded separately
+use_patent,us_patent_listed,Use patent (listed),Method of treating the lung disease,Generic inhaled product for the lung disease,2029-06-01,2043-03-01,Hypothetical (Table 23.2),
+form_patent,us_patent_listed,Formulation patent (listed),Inhaled composition,Generic inhaled product,2028-09-01,2045-03-01,Hypothetical (Table 23.2),

@@ -1,0 +1,13 @@
+{
+  "_comment": "Chapter 26 teaching facts (fictional). Dates are illustrative.",
+  "priority_date": "2027-02-15",
+  "disclosures": [
+    {"label": "Clinician's conference abstract", "date": "2026-09-20", "by_inventor": true},
+    {"label": "Full paper on the pilot study", "date": "2027-06-01", "planned": true}
+  ],
+  "features": {
+    "Use of drug X for skin condition Y": {"earliest_application": "2027-02-15", "disclosed_in": ["Clinician's conference abstract"]},
+    "Topical formulation of drug X": {"earliest_application": "2027-02-15", "disclosed_in": []},
+    "Patient subgroup from the pilot study": {"earliest_application": null, "disclosed_in": ["Full paper on the pilot study"]}
+  }
+}

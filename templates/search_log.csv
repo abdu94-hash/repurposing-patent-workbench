@@ -1,0 +1,7 @@
+date,searcher,database,search_string,filters,results_reviewed,relevant_hits,notes
+,,Google Patents / commercial patent DB,,CPC A61K 31 + A61P ..,,,
+,,PubMed / Embase,,include case reports and letters,,,
+,,ClinicalTrials.gov / EU CTIS / WHO ICTRP,,,,,
+,,Conference abstract books / bioRxiv / medRxiv,,,,,
+,,FDA labels and reviews / EMA EPARs / orphan designation databases,,,,,
+,,Treatment guidelines / prescribing data (off-label practice),,,,,

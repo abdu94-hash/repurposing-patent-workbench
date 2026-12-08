@@ -1,0 +1,3 @@
+id,type,label,covers,blocks,start,end,source,conditions
+three_yr_B,us_3yr,,Condition of approval supporting use B,Follow-on approval for use B,2030-07-01,,Assumed FDA grant (App F),Check scope of the protected change
+patent_B,us_patent_listed,Use patent covering B,Method of using the drug for B,Follow-on approval for use B,,2037-07-01,Assumed valid and enforceable (App F),

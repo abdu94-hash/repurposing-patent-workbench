@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repurposing-patent-workbench"
+version = "0.1.0"
+description = "Companion tools for Repurposing Patent Playbook: exclusivity calendar, filing calendar and filing decision tree. Educational, not legal advice."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+workbench = "workbench.__main__:main"
+
+[tool.setuptools]
+packages = ["workbench"]
+
+[tool.setuptools.package-data]
+workbench = ["data/*.json"]

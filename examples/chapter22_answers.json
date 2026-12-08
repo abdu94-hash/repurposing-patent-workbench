@@ -1,0 +1,13 @@
+{
+  "opportunity": "Off-patent oral anti-inflammatory for a rare fibrotic lung disease (Chapter 22.3, hypothetical)",
+  "meta": {"date": "2027-01-10", "committee": "Filing committee", "next_review": "Provisional + 10 months", "review_trigger": "Publication of the collaborator's abstract or new trial data"},
+  "answers": {
+    "distance": {"answer": "yes", "evidence": "Rheumatological original use; fibrotic lung disease is clinically distant"},
+    "disclosed": {"answer": "no", "evidence": "2019 review lists the drug among candidate antifibrotics without data; case series unpublished (search log 2027-01-05)"},
+    "human_dose": {"answer": "yes", "evidence": "Animal effect at exposures within approved human range; case series used an approved dose"},
+    "reliance": {"answer": "yes", "evidence": "505(b)(2) relying on FDA's safety findings; hybrid Art. 10(3) in EU"},
+    "carve_out": {"answer": "yes", "evidence": "Generic approved for rheumatological uses only"},
+    "orphan": {"answer": "yes", "evidence": "Disease is rare; no orphan designation for this drug in this disease"},
+    "countries": {"answer": "yes", "evidence": "US, EU, Japan, China; India unlikely to grant use claims"}
+  }
+}

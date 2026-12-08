@@ -1,0 +1,75 @@
+{
+  "source": "Repurposing Patent Playbook, Chapter 22 (law stated as at December 2026)",
+  "questions": [
+    {
+      "n": 1,
+      "id": "distance",
+      "text": "Is the new use biologically distant from the known use?",
+      "help": "Hard repurposing (mechanistically or clinically distant) vs soft repurposing (same or related disease area).",
+      "yes": "Hard repurposing: richer IP because the use is less likely to have been suggested, but plan for a heavier clinical burden.",
+      "no": "Soft repurposing: easier to develop, harder to patent. Expect obviousness arguments and look for undisclosed features.",
+      "unsure": "Map the original and new indications by mechanism and clinical setting before deciding.",
+      "chapters": "Ch 2"
+    },
+    {
+      "n": 2,
+      "id": "disclosed",
+      "text": "Has the use already been disclosed (publications, abstracts, trial registries, patent applications, off-label practice)?",
+      "help": "Run and document the search protocol of section 21.5. Do not answer from memory.",
+      "yes": "The method-of-use claim is likely unavailable. Move to undisclosed features (formulation, subgroup, dosing regimen, combination) or rely on regulatory exclusivity.",
+      "no": "The use may still be claimable. Keep it confidential until filing and repeat the search before each filing.",
+      "unsure": "Complete the documented search (patents, PubMed/Embase, trial registries, conference abstracts, regulatory documents, off-label practice).",
+      "chapters": "Ch 3-5, 7, 8, 20-D, 21"
+    },
+    {
+      "n": 3,
+      "id": "human_dose",
+      "text": "Is there experimental support, including a route to an effective human dose?",
+      "help": "A computational prediction or in vitro result without a bridge to a tolerable human dose is an enablement risk in the US and a credibility risk in Europe.",
+      "yes": "Write the bridge from experiment to patient into the application.",
+      "no": "Delay filing or narrow the claims.",
+      "unsure": "Check whether effective exposures fall within the range reached at approved human doses.",
+      "chapters": "Ch 11, 13, 20"
+    },
+    {
+      "n": 4,
+      "id": "reliance",
+      "text": "Can the programme rely on existing data through 505(b)(2) or a European hybrid application (Art. 10(3))?",
+      "help": "See Appendix B for the bridging-study framework.",
+      "yes": "Align the patent filings with the regulatory plan so that the studies supporting approval also support the claims and, where possible, earn exclusivity.",
+      "no": "Budget for a full data package and re-check the value of the regulatory exclusivities.",
+      "unsure": "Work through Appendix B: which studies are needed, which could earn exclusivity, which certifications are needed.",
+      "chapters": "Ch 7, 11; App B"
+    },
+    {
+      "n": 5,
+      "id": "carve_out",
+      "text": "Will a generic be able to carve the use out of its label?",
+      "help": "After Hikma, a use patent alone may be commercially empty if generics can carve the use out.",
+      "yes": "Build formulation or other product-level protection, and draft use claims tied to information every generic label must include.",
+      "no": "Record why the use cannot be carved out (for example, it sits in the shared part of the label) and keep that reasoning under review.",
+      "unsure": "Work through the skinny-label checklist.",
+      "chapters": "Ch 9"
+    },
+    {
+      "n": 6,
+      "id": "orphan",
+      "text": "Is there an orphan opportunity (the new use, or a subpopulation within it)?",
+      "help": "Since February 2026, US orphan exclusivity covers only the same approved use or indication.",
+      "yes": "Plan orphan designation and exclusivity; draft the indication deliberately; model the Medicare negotiation consequences of the order of indications.",
+      "no": "Rely on patents and three-year (US) or new-indication (EU) protection.",
+      "unsure": "Check prevalence against the US and EU orphan thresholds and whether a satisfactory treatment exists (EU significant-benefit test).",
+      "chapters": "Ch 8; App G"
+    },
+    {
+      "n": 7,
+      "id": "countries",
+      "text": "Have you decided which countries matter, before any public disclosure?",
+      "help": "India s. 3(d), Canada on dosage regimens, China's Swiss-type requirement, Japan's term extension, absolute novelty.",
+      "yes": "Check each chosen country's treatment of use, dose and regimen claims (Appendix C).",
+      "no": "Decide now. Absolute-novelty jurisdictions are lost at the first public disclosure.",
+      "unsure": "List the commercially important markets and check Appendix C for each.",
+      "chapters": "Ch 11-13; App C"
+    }
+  ]
+}

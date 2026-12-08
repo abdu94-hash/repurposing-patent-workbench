@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repurposing Patent Workbench</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#d9dde4; --bg:#fbfaf7; --card:#fff; --accent:#1f5f8b; --warn:#9a5b00; --bad:#a2312b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 24px 8px; max-width:1100px; margin:auto; }
+  h1 { font-family:Georgia, serif; font-weight:normal; font-size:28px; margin:0 0 4px; }
+  h2 { font-family:Georgia, serif; font-weight:normal; font-size:21px; margin:24px 0 8px; }
+  h3 { font-size:15px; margin:18px 0 6px; }
+  .sub { color:var(--muted); margin:0; }
+  .disclaimer { background:#fff6e5; border:1px solid #f0d9a8; padding:10px 14px; border-radius:6px; margin:16px 0 0; font-size:14px; }
+  nav { max-width:1100px; margin:16px auto 0; padding:0 24px; display:flex; gap:4px; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:10px 14px; font:inherit; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  nav button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+  main { max-width:1100px; margin:auto; padding:8px 24px 60px; }
+  section[hidden] { display:none; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f1f3f6; font-weight:600; }
+  input, select, textarea { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:4px; width:100%; background:#fff; }
+  #cal-table td:nth-child(2) input { min-width:90px; }
+  td.narrow { width:1%; white-space:nowrap; }
+  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:6px 12px; border-radius:4px; cursor:pointer; font:inherit; }
+  .btn.ghost { background:#fff; color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .note { color:var(--muted); font-size:13px; }
+  .warn { color:var(--warn); }
+  .bad { color:var(--bad); font-weight:600; }
+  ul.out { padding-left:20px; }
+  .q { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 14px; margin:10px 0; }
+  .q .help { color:var(--muted); font-size:13px; }
+  .q label { margin-right:14px; white-space:nowrap; }
+  .q .cons { margin-top:6px; padding-left:10px; border-left:3px solid var(--accent); }
+  svg text { font:12px system-ui, sans-serif; fill:var(--ink); }
+  pre { background:#fff; border:1px solid var(--line); padding:10px; overflow:auto; font-size:13px; }
+  footer { max-width:1100px; margin:auto; padding:0 24px 40px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Repurposing Patent Workbench</h1>
+  <p class="sub">Companion tools for <em>Repurposing Patent Playbook: Patent and Regulatory Strategy for New Uses of Existing Drugs</em>. Law stated as at December 2026.</p>
+  <p class="disclaimer"><strong>Not legal advice.</strong> These are teaching tools that apply the book's simplified rules to facts you enter. They cannot see eligibility, the scope of an approved condition of use, challenges or extensions. Everything runs in your browser and nothing is sent anywhere. Check every result with qualified counsel in each jurisdiction.</p>
+</header>
+
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="cal">Exclusivity calendar</button>
+  <button role="tab" aria-selected="false" data-tab="filing">Filing calendar</button>
+  <button role="tab" aria-selected="false" data-tab="tree">Filing decision tree</button>
+</nav>
+
+<main>
+<!-- ============================ EXCLUSIVITY CALENDAR ============================ -->
+<section id="cal">
+  <h2>Exclusivity calendar <span class="note">(Chapter 23, Appendix F)</span></h2>
+  <p class="note">One row per protection, approved condition of use and competitor action. Leave <em>End</em> blank to use the default length for the type. Untick <em>Keep</em> to see what is left if a right falls (the stress test of section 23.4).</p>
+  <div class="row">
+    <button class="btn ghost" id="cal-load-f">Load Appendix F example</button>
+    <button class="btn ghost" id="cal-load-23">Load Table 23.2 example</button>
+    <button class="btn ghost" id="cal-add">Add row</button>
+    <label style="width:auto"><input type="checkbox" id="cal-paed" style="width:auto"> US paediatric exclusivity (+6 months to eligible rows)</label>
+    <button class="btn ghost" id="cal-csv">Download CSV</button>
+  </div>
+  <table id="cal-table">
+    <thead><tr><th class="narrow">Keep</th><th>ID</th><th>Type</th><th>Covers</th><th>Blocks (competitor action)</th><th>Start</th><th>End</th><th>Source</th><th class="narrow"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h3>Timeline</h3>
+  <div id="cal-svg"></div>
+  <h3>Binding constraint for each competitor action</h3>
+  <div id="cal-bind"></div>
+  <h3>Notes and warnings</h3>
+  <ul class="out" id="cal-notes"></ul>
+  <p class="note">Protections run concurrently; only paediatric exclusivity attaches to the end of a right it extends. These dates alone cannot establish when a competitor will launch or what share it will capture (section 23.7).</p>
+</section>
+
+<!-- ============================ FILING CALENDAR ============================ -->
+<section id="filing" hidden>
+  <h2>Filing calendar <span class="note">(Chapter 26)</span></h2>
+  <p class="note">Put the first public disclosure, the priority filing, planned disclosures and the follow-on deadlines on one line.</p>
+  <div class="row">
+    <label style="width:auto">Priority (first) application filed on <input type="date" id="fc-prio" style="width:auto"></label>
+    <button class="btn ghost" id="fc-load">Load Chapter 26 example</button>
+  </div>
+  <h3>Disclosures</h3>
+  <table id="fc-disc"><thead><tr><th>Label</th><th>Date</th><th class="narrow">By an inventor</th><th class="narrow">Planned</th><th class="narrow"></th></tr></thead><tbody></tbody></table>
+  <div class="row"><button class="btn ghost" id="fc-add-d">Add disclosure</button></div>
+  <h3>Claim features</h3>
+  <p class="note">For each feature, the earliest application that actually describes it, and the disclosures (by label, comma-separated) that describe it.</p>
+  <table id="fc-feat"><thead><tr><th>Feature</th><th>Earliest describing application</th><th>Described in disclosures</th><th class="narrow"></th></tr></thead><tbody></tbody></table>
+  <div class="row"><button class="btn ghost" id="fc-add-f">Add feature</button></div>
+  <h3>Result</h3>
+  <div id="fc-out"></div>
+</section>
+
+<!-- ============================ DECISION TREE ============================ -->
+<section id="tree" hidden>
+  <h2>The filing decision tree <span class="note">(Chapter 22)</span></h2>
+  <p class="note">Work the seven questions in order. Record the evidence for each answer: section 22.4 warns against answering from memory. The record may be discoverable, so prepare it with counsel.</p>
+  <div class="row"><input id="tree-opp" placeholder="Opportunity (drug, new use)"><button class="btn ghost" id="tree-load">Load Chapter 22 example</button></div>
+  <div id="tree-qs"></div>
+  <div class="row"><button class="btn" id="tree-md">Copy decision record (Markdown)</button><span class="note" id="tree-copied"></span></div>
+  <h3>Points to watch</h3>
+  <ul class="out" id="tree-gaps"></ul>
+</section>
+</main>
+
+<footer>Source and command-line versions: see the repository README. Rules and durations live in <code>workbench/rules.py</code>; entries marked VERIFY had not been confirmed against a primary source at the time of writing.</footer>
+
+<script type="application/json" id="rules-data">{
+ "us_patent_listed": {
+  "name": "Patent (Orange Book listed)",
+  "jurisdiction": "US",
+  "months": null,
+  "blocks": "Infringing acts; for ANDA/505(b)(2) filers, Paragraph IV litigation and a 30-month stay",
+  "chapters": "Ch 7, 9, 10, 23",
+  "source": "35 U.S.C. § 271; 21 U.S.C. § 355(j)",
+  "paed": true,
+  "warnings": [],
+  "verify": false
+ },
+ "us_patent_unlisted": {
+  "name": "Patent (not listed)",
+  "jurisdiction": "US",
+  "months": null,
+  "blocks": "Infringing acts only; no 30-month stay",
+  "chapters": "Ch 21, 23",
+  "source": "35 U.S.C. § 271",
+  "paed": false,
+  "warnings": [],
+  "verify": false
+ },
+ "us_nce": {
+  "name": "New chemical entity exclusivity",
+  "jurisdiction": "US",
+  "months": 60,
+  "blocks": "Submission of ANDAs/505(b)(2)s for the active moiety (Paragraph IV filings allowed after 4 years)",
+  "chapters": "Ch 7, 16, 23",
+  "source": "21 U.S.C. § 355(j)(5)(F)(ii); 21 C.F.R. § 314.108",
+  "paed": true,
+  "warnings": [
+   "A repurposed, previously approved active moiety will not normally qualify."
+  ],
+  "verify": false
+ },
+ "us_3yr": {
+  "name": "Three-year new clinical investigation exclusivity",
+  "jurisdiction": "US",
+  "months": 36,
+  "blocks": "FDA approval of ANDAs and 505(b)(2)s for the protected condition of approval",
+  "chapters": "Ch 7, 23; App B, F",
+  "source": "21 U.S.C. § 355(j)(5)(F)(iii)-(iv); 21 C.F.R. § 314.108",
+  "paed": true,
+  "warnings": [
+   "Needs new clinical investigations (not bioavailability studies), essential to approval, conducted or sponsored by the applicant. Record FDA's determination separately from the choice of the 505(b)(2) pathway.",
+   "A generic that carves out the protected condition may be approvable before it ends."
+  ],
+  "verify": false
+ },
+ "us_orphan": {
+  "name": "Orphan drug exclusivity",
+  "jurisdiction": "US",
+  "months": 84,
+  "blocks": "FDA approval of the same drug for the same approved use or indication",
+  "chapters": "Ch 8, 23; App F",
+  "source": "21 U.S.C. § 360cc as amended by CAA 2026 § 6605; 21 C.F.R. § 316.31",
+  "paed": true,
+  "warnings": [
+   "Since Feb 2026 it covers only the same approved use or indication, not the whole rare disease.",
+   "Designation and exclusive approval are separate events: record both.",
+   "Does not stop a generic already approved for other uses, or off-label prescribing."
+  ],
+  "verify": false
+ },
+ "us_pte": {
+  "name": "Patent term extension",
+  "jurisdiction": "US",
+  "months": null,
+  "blocks": "Extends one patent for regulatory review delay",
+  "chapters": "Ch 2, 23",
+  "source": "35 U.S.C. § 156",
+  "paed": false,
+  "warnings": [
+   "Generally unavailable where the active ingredient was previously approved. Enter the extended expiry as an end date only if an extension has actually been granted."
+  ],
+  "verify": false
+ },
+ "eu_patent": {
+  "name": "European / national patent",
+  "jurisdiction": "EU",
+  "months": null,
+  "blocks": "Infringing acts in the countries where it is in force",
+  "chapters": "Ch 11, 21",
+  "source": "EPC; national law; UPC Agreement",
+  "paed": false,
+  "warnings": [],
+  "verify": false
+ },
+ "eu_data_exclusivity": {
+  "name": "Data exclusivity (8 years, current law)",
+  "jurisdiction": "EU",
+  "months": 96,
+  "blocks": "Generic/hybrid applications relying on the reference dossier",
+  "chapters": "Ch 11",
+  "source": "Directive 2001/83/EC, art. 10(1)",
+  "paed": false,
+  "warnings": [
+   "Runs from the first authorisation of the reference product, not from a new indication."
+  ],
+  "verify": false
+ },
+ "eu_market_protection": {
+  "name": "Market protection (10 years, current law)",
+  "jurisdiction": "EU",
+  "months": 120,
+  "blocks": "Placing a generic on the market",
+  "chapters": "Ch 11",
+  "source": "Directive 2001/83/EC, art. 10(1)",
+  "paed": false,
+  "warnings": [
+   "+1 year (max 11) only for a new indication with significant clinical benefit authorised in the first 8 years; rarely available to a repurposer of an old drug."
+  ],
+  "verify": false
+ },
+ "eu_art10_5": {
+  "name": "One-year data exclusivity for a new indication of a well-established substance",
+  "jurisdiction": "EU",
+  "months": 12,
+  "blocks": "Use of the new-indication data by other applicants",
+  "chapters": "Ch 11",
+  "source": "Directive 2001/83/EC, art. 10(5)",
+  "paed": false,
+  "warnings": [
+   "Non-cumulative; requires significant pre-clinical or clinical studies on the new indication."
+  ],
+  "verify": false
+ },
+ "eu_orphan": {
+  "name": "Orphan market exclusivity (current law)",
+  "jurisdiction": "EU",
+  "months": 120,
+  "blocks": "Authorisation of a similar medicinal product for the same therapeutic indication",
+  "chapters": "Ch 8",
+  "source": "Regulation (EC) No 141/2000, art. 8",
+  "paed": false,
+  "warnings": [
+   "The 2026 Pharma Package revises orphan exclusivity for later applications (see eu2026_orphan)."
+  ],
+  "verify": false
+ },
+ "eu_spc": {
+  "name": "Supplementary protection certificate",
+  "jurisdiction": "EU",
+  "months": null,
+  "blocks": "Extends patent protection for an authorised product",
+  "chapters": "Ch 2, 11, 23",
+  "source": "Regulation (EC) No 469/2009; CJEU C-673/18 Santen",
+  "paed": false,
+  "warnings": [
+   "Not available for a new use of a previously authorised active ingredient (Santen). Do not put an SPC for a new use in a forecast."
+  ],
+  "verify": false
+ },
+ "eu2026_repurposing_dp": {
+  "name": "Four-year data protection for a new indication of a known substance (2026 reform)",
+  "jurisdiction": "EU",
+  "months": 48,
+  "blocks": "Use of the new-indication data by other applicants",
+  "chapters": "Ch 11, 24",
+  "source": "Directive (EU) 2026/2649 (article and conditions to confirm)",
+  "paed": false,
+  "warnings": [
+   "Applies to applications made after the reform takes effect (expected December 2028).",
+   "Article number and full conditions not yet confirmed against the Official Journal text."
+  ],
+  "verify": true
+ },
+ "eu2026_orphan": {
+  "name": "Orphan market exclusivity (2026 reform)",
+  "jurisdiction": "EU",
+  "months": 108,
+  "blocks": "Authorisation of a similar medicinal product for the same therapeutic indication",
+  "chapters": "Ch 8, 11",
+  "source": "Regulation (EU) 2026/2648",
+  "paed": false,
+  "warnings": [
+   "9 years by default; 11 for 'breakthrough' orphans; possible 12-month extension for a new orphan indication. Periods and modulation criteria to confirm."
+  ],
+  "verify": true
+ }
+}</script>
+<script type="application/json" id="tree-data">{
+ "source": "Repurposing Patent Playbook, Chapter 22 (law stated as at December 2026)",
+ "questions": [
+  {
+   "n": 1,
+   "id": "distance",
+   "text": "Is the new use biologically distant from the known use?",
+   "help": "Hard repurposing (mechanistically or clinically distant) vs soft repurposing (same or related disease area).",
+   "yes": "Hard repurposing: richer IP because the use is less likely to have been suggested, but plan for a heavier clinical burden.",
+   "no": "Soft repurposing: easier to develop, harder to patent. Expect obviousness arguments and look for undisclosed features.",
+   "unsure": "Map the original and new indications by mechanism and clinical setting before deciding.",
+   "chapters": "Ch 2"
+  },
+  {
+   "n": 2,
+   "id": "disclosed",
+   "text": "Has the use already been disclosed (publications, abstracts, trial registries, patent applications, off-label practice)?",
+   "help": "Run and document the search protocol of section 21.5. Do not answer from memory.",
+   "yes": "The method-of-use claim is likely unavailable. Move to undisclosed features (formulation, subgroup, dosing regimen, combination) or rely on regulatory exclusivity.",
+   "no": "The use may still be claimable. Keep it confidential until filing and repeat the search before each filing.",
+   "unsure": "Complete the documented search (patents, PubMed/Embase, trial registries, conference abstracts, regulatory documents, off-label practice).",
+   "chapters": "Ch 3-5, 7, 8, 20-D, 21"
+  },
+  {
+   "n": 3,
+   "id": "human_dose",
+   "text": "Is there experimental support, including a route to an effective human dose?",
+   "help": "A computational prediction or in vitro result without a bridge to a tolerable human dose is an enablement risk in the US and a credibility risk in Europe.",
+   "yes": "Write the bridge from experiment to patient into the application.",
+   "no": "Delay filing or narrow the claims.",
+   "unsure": "Check whether effective exposures fall within the range reached at approved human doses.",
+   "chapters": "Ch 11, 13, 20"
+  },
+  {
+   "n": 4,
+   "id": "reliance",
+   "text": "Can the programme rely on existing data through 505(b)(2) or a European hybrid application (Art. 10(3))?",
+   "help": "See Appendix B for the bridging-study framework.",
+   "yes": "Align the patent filings with the regulatory plan so that the studies supporting approval also support the claims and, where possible, earn exclusivity.",
+   "no": "Budget for a full data package and re-check the value of the regulatory exclusivities.",
+   "unsure": "Work through Appendix B: which studies are needed, which could earn exclusivity, which certifications are needed.",
+   "chapters": "Ch 7, 11; App B"
+  },
+  {
+   "n": 5,
+   "id": "carve_out",
+   "text": "Will a generic be able to carve the use out of its label?",
+   "help": "After Hikma, a use patent alone may be commercially empty if generics can carve the use out.",
+   "yes": "Build formulation or other product-level protection, and draft use claims tied to information every generic label must include.",
+   "no": "Record why the use cannot be carved out (for example, it sits in the shared part of the label) and keep that reasoning under review.",
+   "unsure": "Work through the skinny-label checklist.",
+   "chapters": "Ch 9"
+  },
+  {
+   "n": 6,
+   "id": "orphan",
+   "text": "Is there an orphan opportunity (the new use, or a subpopulation within it)?",
+   "help": "Since February 2026, US orphan exclusivity covers only the same approved use or indication.",
+   "yes": "Plan orphan designation and exclusivity; draft the indication deliberately; model the Medicare negotiation consequences of the order of indications.",
+   "no": "Rely on patents and three-year (US) or new-indication (EU) protection.",
+   "unsure": "Check prevalence against the US and EU orphan thresholds and whether a satisfactory treatment exists (EU significant-benefit test).",
+   "chapters": "Ch 8; App G"
+  },
+  {
+   "n": 7,
+   "id": "countries",
+   "text": "Have you decided which countries matter, before any public disclosure?",
+   "help": "India s. 3(d), Canada on dosage regimens, China's Swiss-type requirement, Japan's term extension, absolute novelty.",
+   "yes": "Check each chosen country's treatment of use, dose and regimen claims (Appendix C).",
+   "no": "Decide now. Absolute-novelty jurisdictions are lost at the first public disclosure.",
+   "unsure": "List the commercially important markets and check Appendix C for each.",
+   "chapters": "Ch 11-13; App C"
+  }
+ ]
+}</script>
+
+<script>
+"use strict";
+const RULES = JSON.parse(document.getElementById("rules-data").textContent);
+const TREE = JSON.parse(document.getElementById("tree-data").textContent);
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- tabs
+function showTab(id) {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === id));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { showTab(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab); }));
+if (["cal", "filing", "tree"].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
+
+// ---------- dates (UTC, no time zone drift)
+function parseD(s) { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+function fmtD(d) { return d ? d.toISOString().slice(0, 10) : ""; }
+function addMonths(d, n) {
+  const t = d.getUTCMonth() + n, y = d.getUTCFullYear() + Math.floor(t / 12), m = ((t % 12) + 12) % 12;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last)));
+}
+const isWeekend = d => [0, 6].includes(d.getUTCDay());
+
+// ================================================================ calendar
+const EXAMPLES = {
+  f: [
+    {id:"three_yr_B", type:"us_3yr", covers:"Condition of approval supporting use B", blocks:"Follow-on approval for use B", start:"2030-07-01", end:"", source:"Assumed FDA grant (App F)"},
+    {id:"patent_B", type:"us_patent_listed", covers:"Method of using the drug for B", blocks:"Follow-on approval for use B", start:"", end:"2037-07-01", source:"Assumed valid and enforceable (App F)"}],
+  t23: [
+    {id:"three_yr", type:"us_3yr", covers:"Inhaled product for the lung disease", blocks:"Generic inhaled product for the lung disease", start:"2031-03-01", end:"", source:"Hypothetical (Table 23.2)"},
+    {id:"orphan", type:"us_orphan", covers:"Same drug for the same approved use", blocks:"Same drug approved for the lung disease", start:"2031-03-01", end:"", source:"Hypothetical (Table 23.2)"},
+    {id:"use_patent", type:"us_patent_listed", covers:"Method of treating the lung disease", blocks:"Generic inhaled product for the lung disease", start:"2029-06-01", end:"2043-03-01", source:"Hypothetical (Table 23.2)"},
+    {id:"form_patent", type:"us_patent_listed", covers:"Inhaled composition", blocks:"Generic inhaled product", start:"2028-09-01", end:"2045-03-01", source:"Hypothetical (Table 23.2)"}]
+};
+let calRows = EXAMPLES.f.map(r => ({...r, keep:true}));
+
+function typeOptions(sel) {
+  return Object.entries(RULES).map(([k, r]) =>
+    `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(r.jurisdiction)}: ${esc(r.name)}${r.verify ? " [VERIFY]" : ""}</option>`).join("");
+}
+function drawCalTable() {
+  $("#cal-table tbody").innerHTML = calRows.map((r, i) => `<tr data-i="${i}">
+    <td class="narrow"><input type="checkbox" data-k="keep" ${r.keep ? "checked" : ""} style="width:auto"></td>
+    <td><input data-k="id" value="${esc(r.id)}"></td>
+    <td><select data-k="type">${typeOptions(r.type)}</select></td>
+    <td><input data-k="covers" value="${esc(r.covers)}"></td>
+    <td><input data-k="blocks" value="${esc(r.blocks)}" placeholder="${esc(RULES[r.type]?.blocks)}"></td>
+    <td><input type="date" data-k="start" value="${esc(r.start)}"></td>
+    <td><input type="date" data-k="end" value="${esc(r.end)}"></td>
+    <td><input data-k="source" value="${esc(r.source)}"></td>
+    <td class="narrow"><button class="btn ghost" data-del="${i}" title="Remove row">×</button></td></tr>`).join("");
+}
+$("#cal-table").addEventListener("input", e => {
+  const tr = e.target.closest("tr"); if (!tr || !e.target.dataset.k) return;
+  const r = calRows[tr.dataset.i], k = e.target.dataset.k;
+  r[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  if (k === "type") { drawCalTable(); }
+  computeCal();
+});
+$("#cal-table").addEventListener("click", e => {
+  if (e.target.dataset.del !== undefined) { calRows.splice(+e.target.dataset.del, 1); drawCalTable(); computeCal(); }
+});
+$("#cal-add").onclick = () => { calRows.push({id:"row" + (calRows.length + 1), type:"us_patent_unlisted", covers:"", blocks:"", start:"", end:"", source:"", keep:true}); drawCalTable(); computeCal(); };
+$("#cal-load-f").onclick = () => { calRows = EXAMPLES.f.map(r => ({...r, keep:true})); drawCalTable(); computeCal(); };
+$("#cal-load-23").onclick = () => { calRows = EXAMPLES.t23.map(r => ({...r, keep:true})); drawCalTable(); computeCal(); };
+$("#cal-paed").onchange = computeCal;
+$("#cal-csv").onclick = () => {
+  const cols = ["id","type","label","covers","blocks","start","end","source","conditions"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(",")].concat(calRows.map(r => cols.map(c => q(r[c])).join(","))).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "exclusivity_calendar.csv"; a.click();
+};
+
+function computeRows(rows, paed) {
+  return rows.map(r => {
+    const rule = RULES[r.type], notes = [];
+    const start = parseD(r.start); let end = parseD(r.end);
+    if (!end && rule.months != null && start) { end = addMonths(start, rule.months); notes.push(`End computed as start + ${rule.months} months.`); }
+    if (!end) notes.push("No end date: enter one (patents and extensions need an actual expiry date).");
+    if (paed && rule.paed && end) { end = addMonths(end, 6); notes.push("US paediatric exclusivity: +6 months added."); }
+    if (rule.verify) notes.push("VERIFY: rule not yet confirmed against the primary source.");
+    notes.push(...rule.warnings);
+    return {...r, rule, startD:start, endD:end, action:r.blocks || rule.blocks, notes};
+  });
+}
+function binding(rows) {
+  const best = {};
+  rows.forEach(r => { if (r.endD && (!best[r.action] || r.endD > best[r.action].endD)) best[r.action] = r; });
+  return best;
+}
+function computeCal() {
+  const paed = $("#cal-paed").checked;
+  const all = computeRows(calRows, paed), kept = all.filter(r => r.keep);
+  const before = binding(all), after = binding(kept);
+  const actions = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+  const dropped = all.some(r => !r.keep);
+  $("#cal-bind").innerHTML = `<table><thead><tr><th>Competitor action</th><th>All rows</th>${dropped ? "<th>Without unticked rows</th>" : ""}</tr></thead><tbody>${
+    actions.map(a => `<tr><td>${esc(a)}</td><td>${before[a] ? esc(before[a].id) + " until " + fmtD(before[a].endD) : "nothing"}</td>${
+      dropped ? `<td>${after[a] ? esc(after[a].id) + " until " + fmtD(after[a].endD) : '<span class="bad">nothing left</span>'}</td>` : ""}</tr>`).join("")}</tbody></table>`;
+  $("#cal-notes").innerHTML = all.flatMap(r => r.notes.map(n => `<li><strong>${esc(r.id)}</strong>: <span class="${n.startsWith("VERIFY") ? "warn" : ""}">${esc(n)}</span></li>`)).join("");
+  drawSvg(all);
+}
+function drawSvg(rows) {
+  const dated = rows.filter(r => r.endD);
+  if (!dated.length) { $("#cal-svg").innerHTML = '<p class="note">Add rows with end dates.</p>'; return; }
+  const starts = dated.filter(r => r.startD).map(r => r.startD);
+  const lo = Date.UTC((starts.length ? new Date(Math.min(...starts)) : new Date(Math.min(...dated.map(r => r.endD)))).getUTCFullYear(), 0, 1);
+  const hi = Date.UTC(new Date(Math.max(...dated.map(r => r.endD))).getUTCFullYear() + 1, 0, 1);
+  const W = 1040, L = 130, R = 90, rowH = 26, top = 26, H = top + dated.length * rowH + 10;
+  const x = t => L + (t - lo) / (hi - lo) * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Timeline of protections">`;
+  const yrs = new Date(hi).getUTCFullYear() - new Date(lo).getUTCFullYear(), step = Math.max(1, Math.ceil(yrs / 12));
+  for (let y = new Date(lo).getUTCFullYear(); y <= new Date(hi).getUTCFullYear(); y += step) {
+    const xx = x(Date.UTC(y, 0, 1));
+    s += `<line x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H}" stroke="#e6e8ec"/><text x="${xx + 2}" y="14">${y}</text>`;
+  }
+  dated.forEach((r, i) => {
+    const y = top + i * rowH, x0 = r.startD ? x(+r.startD) : L, x1 = x(+r.endD);
+    const col = r.rule.jurisdiction === "EU" ? "#7a6a2f" : "#1f5f8b";
+    s += `<text x="4" y="${y + 16}">${esc(r.id).slice(0, 18)}</text>
+      <rect x="${x0}" y="${y + 4}" width="${Math.max(2, x1 - x0)}" height="16" rx="3" fill="${col}" opacity="${r.keep ? 0.85 : 0.2}" ${r.startD ? "" : 'stroke-dasharray="4 3" stroke="#555"'}/>
+      <text x="${x1 + 4}" y="${y + 16}">${fmtD(r.endD)}</text>`;
+  });
+  $("#cal-svg").innerHTML = s + "</svg>" + (dated.some(r => !r.startD) ? '<p class="note">Dashed bars have no start date and are drawn from the left edge.</p>' : "");
+}
+
+// ================================================================ filing calendar
+let fc = {disc:[], feat:[]};
+const FC_EXAMPLE = {prio:"2027-02-15",
+  disc:[{label:"Clinician's conference abstract", date:"2026-09-20", inv:true, planned:false},
+        {label:"Full paper on the pilot study", date:"2027-06-01", inv:true, planned:true}],
+  feat:[{name:"Use of drug X for skin condition Y", app:"2027-02-15", in:"Clinician's conference abstract"},
+        {name:"Topical formulation of drug X", app:"2027-02-15", in:""},
+        {name:"Patient subgroup from the pilot study", app:"", in:"Full paper on the pilot study"}]};
+function drawFc() {
+  $("#fc-disc tbody").innerHTML = fc.disc.map((d, i) => `<tr data-i="${i}" data-t="disc">
+    <td><input data-k="label" value="${esc(d.label)}"></td><td><input type="date" data-k="date" value="${esc(d.date)}"></td>
+    <td class="narrow"><input type="checkbox" data-k="inv" ${d.inv ? "checked" : ""} style="width:auto"></td>
+    <td class="narrow"><input type="checkbox" data-k="planned" ${d.planned ? "checked" : ""} style="width:auto"></td>
+    <td class="narrow"><button class="btn ghost" data-del="${i}">×</button></td></tr>`).join("");
+  $("#fc-feat tbody").innerHTML = fc.feat.map((f, i) => `<tr data-i="${i}" data-t="feat">
+    <td><input data-k="name" value="${esc(f.name)}"></td><td><input type="date" data-k="app" value="${esc(f.app)}"></td>
+    <td><input data-k="in" value="${esc(f.in)}"></td><td class="narrow"><button class="btn ghost" data-del="${i}">×</button></td></tr>`).join("");
+}
+["#fc-disc", "#fc-feat"].forEach(sel => {
+  $(sel).addEventListener("input", e => {
+    const tr = e.target.closest("tr"); if (!tr || !e.target.dataset.k) return;
+    fc[tr.dataset.t][tr.dataset.i][e.target.dataset.k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; computeFc();
+  });
+  $(sel).addEventListener("click", e => {
+    const tr = e.target.closest("tr"); if (e.target.dataset.del === undefined) return;
+    fc[tr.dataset.t].splice(+e.target.dataset.del, 1); drawFc(); computeFc();
+  });
+});
+$("#fc-prio").oninput = computeFc;
+$("#fc-add-d").onclick = () => { fc.disc.push({label:"", date:"", inv:true, planned:false}); drawFc(); };
+$("#fc-add-f").onclick = () => { fc.feat.push({name:"", app:"", in:""}); drawFc(); };
+$("#fc-load").onclick = () => { fc = JSON.parse(JSON.stringify(FC_EXAMPLE)); $("#fc-prio").value = fc.prio; drawFc(); computeFc(); };
+
+function computeFc() {
+  const prio = parseD($("#fc-prio").value), ev = [], warn = [], dl = {};
+  const disc = fc.disc.filter(d => d.label && d.date).map(d => ({...d, D:parseD(d.date)}));
+  const past = disc.filter(d => !d.planned).sort((a, b) => a.D - b.D);
+  if (past.length) {
+    dl["Last US filing date under the grace period"] = addMonths(past[0].D, 12);
+    if (!past[0].inv) warn.push(`'${past[0].label}' was not made by an inventor (or someone who obtained it from one): the US grace-period exception may not apply.`);
+  }
+  if (prio) {
+    ev.push([prio, "Priority application filed"]);
+    dl["Non-provisional / PCT filing claiming priority (12 months)"] = addMonths(prio, 12);
+    dl["PCT national phase, most offices (30 months)"] = addMonths(prio, 30);
+    dl["PCT regional phase, EPO (31 months)"] = addMonths(prio, 31);
+  }
+  disc.forEach(d => {
+    ev.push([d.D, `Disclosure (${d.planned ? "planned" : "public"}): ${d.label}`]);
+    if (d.planned && (!prio || d.D < prio)) warn.push(`Planned disclosure '${d.label}' on ${d.date} comes before any filing. File first, or lose novelty in absolute-novelty countries.`);
+    else if (!d.planned && (!prio || d.D < prio)) {
+      warn.push(`'${d.label}' (${d.date}) is public before the priority date: it is prior art in absolute-novelty countries (Europe, China and most others). In the US only the § 102(b)(1) exception can help, if its conditions are met.`);
+      if (prio && prio > addMonths(d.D, 12)) warn.push(`The priority date is more than one year after '${d.label}': the US grace period does not cover it.`);
+    }
+  });
+  Object.entries(dl).forEach(([k, v]) => { ev.push([v, "Deadline: " + k]); if (isWeekend(v)) warn.push(`${k} falls on a weekend (${fmtD(v)}). Check whether the office extends it to the next working day.`); });
+  const byLabel = Object.fromEntries(disc.map(d => [d.label, d]));
+  const featRows = fc.feat.filter(f => f.name).map(f => {
+    const app = parseD(f.app), names = f.in.split(",").map(s => s.trim()).filter(Boolean);
+    const unknown = names.filter(n => !byLabel[n]);
+    if (unknown.length) return [f.name, f.app, `<span class="bad">Unknown disclosure label: ${esc(unknown.join(", "))}</span>`];
+    if (!app) {
+      const due = names.map(n => byLabel[n]).sort((a, b) => a.D - b.D)[0];
+      if (due) warn.push(`'${f.name}' will be disclosed in '${due.label}' but no application describes it yet.`);
+      return [f.name, "-", "Not yet described in any application." + (due ? ` Describe it in an application filed before '${esc(due.label)}' (${due.date}).` : "")];
+    }
+    const early = names.filter(n => byLabel[n].D < app);
+    return [f.name, f.app, early.length ? `<span class="warn">Disclosed before its earliest describing application by: ${esc(early.join(", "))}</span>` : "No listed disclosure precedes its earliest describing application."];
+  });
+  ev.sort((a, b) => a[0] - b[0]);
+  $("#fc-out").innerHTML = `<table><thead><tr><th>Date</th><th>Event</th></tr></thead><tbody>${ev.map(([d, e]) => `<tr><td>${fmtD(d)}</td><td>${esc(e)}</td></tr>`).join("")}</tbody></table>
+    ${featRows.length ? `<h3>Claim features</h3><table><thead><tr><th>Feature</th><th>Earliest describing application</th><th>Check</th></tr></thead><tbody>${featRows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${warn.length ? `<h3>Warnings</h3><ul class="out">${warn.map(w => `<li class="warn">${esc(w)}</li>`).join("")}</ul>` : ""}
+    <p class="note">Assumed periods: 12 months for priority claims; 30 months PCT national phase (31 at the EPO); US grace period one year (35 U.S.C. § 102(b)(1)). Public holidays are not modelled. Foreign filing consequences need local counsel.</p>`;
+}
+
+// ================================================================ decision tree
+const TREE_EXAMPLE = {opp:"Off-patent oral anti-inflammatory for a rare fibrotic lung disease (Chapter 22.3, hypothetical)", a:{
+  distance:["yes","Rheumatological original use; fibrotic lung disease is clinically distant"],
+  disclosed:["no","2019 review lists the drug among candidate antifibrotics without data; case series unpublished"],
+  human_dose:["yes","Animal effect at exposures within approved human range; case series used an approved dose"],
+  reliance:["yes","505(b)(2) relying on FDA's safety findings; hybrid Art. 10(3) in EU"],
+  carve_out:["yes","Generic approved for rheumatological uses only"],
+  orphan:["yes","Disease is rare; no orphan designation for this drug in this disease"],
+  countries:["yes","US, EU, Japan, China; India unlikely to grant use claims"]}};
+const answers = {};
+function drawTree() {
+  $("#tree-qs").innerHTML = TREE.questions.map(q => `<div class="q" data-id="${q.id}">
+    <strong>Q${q.n}. ${esc(q.text)}</strong> <span class="note">[${esc(q.chapters)}]</span>
+    <div class="help">${esc(q.help)}</div>
+    <div class="row">${["yes","no","unsure"].map(v => `<label><input type="radio" name="q-${q.id}" value="${v}" style="width:auto" ${answers[q.id]?.answer === v ? "checked" : ""}> ${v}</label>`).join("")}</div>
+    <input data-ev placeholder="Evidence relied on" value="${esc(answers[q.id]?.evidence)}">
+    <div class="cons">${answers[q.id]?.answer ? esc(q[answers[q.id].answer]) : '<span class="note">Answer to see what it points to.</span>'}</div></div>`).join("");
+  treeGaps();
+}
+$("#tree-qs").addEventListener("change", e => {
+  const box = e.target.closest(".q"); if (!box || e.target.type !== "radio") return;
+  (answers[box.dataset.id] ||= {}).answer = e.target.value; drawTree();
+});
+$("#tree-qs").addEventListener("input", e => {
+  const box = e.target.closest(".q"); if (!box || !e.target.hasAttribute("data-ev")) return;
+  (answers[box.dataset.id] ||= {}).evidence = e.target.value; treeGaps();
+});
+$("#tree-load").onclick = () => {
+  $("#tree-opp").value = TREE_EXAMPLE.opp;
+  Object.entries(TREE_EXAMPLE.a).forEach(([k, [a, ev]]) => answers[k] = {answer:a, evidence:ev}); drawTree();
+};
+function treeGaps() {
+  const g = [];
+  TREE.questions.forEach(q => {
+    const a = answers[q.id] || {};
+    if (!a.answer) g.push(`Q${q.n} not answered.`);
+    else if (a.answer === "unsure") g.push(`Q${q.n} answered 'unsure': ${q.unsure}`);
+    if ((a.answer === "yes" || a.answer === "no") && !(a.evidence || "").trim()) g.push(`Q${q.n} has no evidence recorded. Do not answer from memory (section 22.4).`);
+  });
+  if (answers.disclosed?.answer === "yes") g.push("The use is public (Q2): protection must come from other features. Re-read Q3 to Q7 with the formulation, subgroup, regimen or combination in mind.");
+  if (answers.human_dose?.answer === "no" && answers.disclosed?.answer !== "yes") g.push("Waiting for human-dose data (Q3) raises the risk that the use is disclosed first (Q2). Set a review date and control publications.");
+  $("#tree-gaps").innerHTML = g.map(x => `<li>${esc(x)}</li>`).join("") || "<li>None.</li>";
+  return g;
+}
+$("#tree-md").onclick = async () => {
+  const lines = [`# Filing decision record${$("#tree-opp").value ? ": " + $("#tree-opp").value : ""}`, "",
+    "_Prepared under Chapter 22 of Repurposing Patent Playbook. May be discoverable: prepare with counsel. Not legal advice._", "",
+    "| # | Question | Answer | Evidence | Points to |", "|---|---|---|---|---|"];
+  TREE.questions.forEach(q => { const a = answers[q.id] || {}; lines.push(`| ${q.n} | ${q.text} | ${a.answer || "-"} | ${(a.evidence || "-").replace(/\|/g, "\\|")} | ${a.answer ? q[a.answer] : ""} |`); });
+  lines.push("", "## Points to watch", "", ...treeGaps().map(x => "- " + x), "", "## To complete (section 22.5)", "",
+    "- Claims to file, and claims not to file, with reasons:", "- Regulatory and exclusivity plan:", "- Next review date:", "- Event that would trigger an earlier review:");
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("#tree-copied").textContent = "Copied."; }
+  catch { $("#tree-copied").textContent = "Copy failed: your browser blocked clipboard access."; }
+};
+
+drawCalTable(); computeCal(); drawFc(); computeFc(); drawTree();
+if (location.search.includes("demo")) { $("#fc-load").click(); $("#tree-load").click(); }
+</script>
+</body>
+</html>

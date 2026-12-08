@@ -1,0 +1,12 @@
+# Annotated claim templates
+
+_From Appendix A. Teaching templates, not filing-ready text: adapt every claim to the specification and check it with counsel in each jurisdiction._
+
+| Claim type | US method form | EPC purpose-limited product form | Main risk managed | Chapters |
+|---|---|---|---|---|
+| New use | A method of treating [disease Y] in a human subject in need thereof, comprising administering to the subject a therapeutically effective amount of [compound X] or a pharmaceutically acceptable salt thereof. | [Compound X], or a pharmaceutically acceptable salt thereof, for use in the treatment of [disease Y]. | Novelty of the use; plausibility (EU) and written description/enablement (US); enforcement after *Hikma* | 3, 4, 9, 11, 20 |
+| Dosing regimen | ...comprising orally administering to the subject [compound X] at a dose of [N] mg [once daily / schedule] for [duration]. | [Compound X] for use in the treatment of [disease Y], wherein [compound X] is to be administered orally at a dose of [N] mg [schedule]. | Obviousness by routine optimisation; written description linking dose to efficacy (*Biogen v. Mylan*); Canada and China limits | 5, 12, 17, 27 |
+| Subpopulation | ...comprising (a) determining whether the subject has [biomarker Z] by [assay]; and (b) if so, administering [compound X] at [dose]. | [Compound X] for use in the treatment of [disease Y] in a subject having [biomarker Z], wherein the subject has been identified as having [biomarker Z] by [assay]. | US eligibility (*Mayo*; affirmative administering step as in *Vanda*); EU distinct group | 4, 11 |
+| Route | ...comprising [topically / intranasally / by inhalation] administering a composition comprising [compound X]. | [Compound X] for use in the treatment of [disease Y], wherein [compound X] is administered [route]. | Unexpected effect needed; pair with a formulation claim enforceable against products | 5, 15 |
+| Combination | ...comprising administering (a) [compound X] and (b) [compound W], wherein [amounts / sequence] are [stated]. | [Compound X] for use in the treatment of [disease Y], wherein [compound X] is administered in combination with [compound W]. | Obviousness of known agents; evidence of synergy or unexpected advantage | 5, 24 |
+| Swiss-type (China; fallback) | — | Use of [compound X] in the manufacture of a medicament for the treatment of [disease Y]. | Required in China; not accepted at the EPO for applications filed after 28 Jan 2011 (G 2/08) | 12 |
