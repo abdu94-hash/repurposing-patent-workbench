@@ -5,40 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repurposing Patent Workbench</title>
 <style>
-  :root { --ink:#1d2330; --muted:#5b6475; --line:#d9dde4; --bg:#fbfaf7; --card:#fff; --accent:#1f5f8b; --warn:#9a5b00; --bad:#a2312b; }
+  :root { --ink:#0b0f17; --muted:#323a48; --line:#9aa3b1; --bg:#ffffff; --card:#fff; --accent:#0d4a75; --warn:#6e3d00; --bad:#8a1c16; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:28px 24px 8px; max-width:1100px; margin:auto; }
-  h1 { font-family:Georgia, serif; font-weight:normal; font-size:28px; margin:0 0 4px; }
-  h2 { font-family:Georgia, serif; font-weight:normal; font-size:21px; margin:24px 0 8px; }
-  h3 { font-size:15px; margin:18px 0 6px; }
+  body { margin:0; font:18px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 24px 8px; max-width:1200px; margin:auto; }
+  h1 { font-family:Georgia, serif; font-weight:normal; font-size:34px; margin:0 0 6px; }
+  h2 { font-family:Georgia, serif; font-weight:normal; font-size:26px; margin:28px 0 10px; }
+  h3 { font-size:19px; margin:22px 0 8px; }
   .sub { color:var(--muted); margin:0; }
-  .disclaimer { background:#fff6e5; border:1px solid #f0d9a8; padding:10px 14px; border-radius:6px; margin:16px 0 0; font-size:14px; }
-  nav { max-width:1100px; margin:16px auto 0; padding:0 24px; display:flex; gap:4px; border-bottom:1px solid var(--line); }
-  nav button { border:0; background:none; padding:10px 14px; font:inherit; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
-  nav button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
-  main { max-width:1100px; margin:auto; padding:8px 24px 60px; }
+  .disclaimer { background:#fff3d6; border:2px solid #c99a3a; color:var(--ink); padding:12px 16px; border-radius:6px; margin:16px 0 0; font-size:17px; }
+  nav { max-width:1200px; margin:16px auto 0; padding:0 24px; display:flex; gap:4px; border-bottom:2px solid var(--line); }
+  nav button { border:0; background:none; padding:12px 18px; font:inherit; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:4px solid transparent; }
+  nav button[aria-selected="true"] { color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
+  nav button:hover { color:var(--ink); }
+  :focus-visible { outline:3px solid #e08a00; outline-offset:2px; }
+  main { max-width:1200px; margin:auto; padding:8px 24px 60px; }
   section[hidden] { display:none; }
-  table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
-  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
-  th { background:#f1f3f6; font-weight:600; }
-  input, select, textarea { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:4px; width:100%; background:#fff; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:17px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#dfe4ec; color:var(--ink); font-weight:700; }
+  input, select, textarea { font:inherit; color:var(--ink); padding:6px 8px; border:1px solid #6b7584; border-radius:4px; width:100%; background:#fff; }
   #cal-table td:nth-child(2) input { min-width:90px; }
   td.narrow { width:1%; white-space:nowrap; }
-  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:6px 12px; border-radius:4px; cursor:pointer; font:inherit; }
+  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:8px 16px; border-radius:4px; cursor:pointer; font:inherit; font-weight:600; }
   .btn.ghost { background:#fff; color:var(--accent); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
-  .note { color:var(--muted); font-size:13px; }
-  .warn { color:var(--warn); }
+  .note { color:var(--muted); font-size:16px; }
+  .warn { color:var(--warn); font-weight:600; }
   .bad { color:var(--bad); font-weight:600; }
   ul.out { padding-left:20px; }
   .q { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 14px; margin:10px 0; }
-  .q .help { color:var(--muted); font-size:13px; }
+  .q .help { color:var(--muted); font-size:16px; }
   .q label { margin-right:14px; white-space:nowrap; }
-  .q .cons { margin-top:6px; padding-left:10px; border-left:3px solid var(--accent); }
-  svg text { font:12px system-ui, sans-serif; fill:var(--ink); }
-  pre { background:#fff; border:1px solid var(--line); padding:10px; overflow:auto; font-size:13px; }
-  footer { max-width:1100px; margin:auto; padding:0 24px 40px; color:var(--muted); font-size:13px; }
+  .q .cons { margin-top:6px; padding-left:10px; border-left:4px solid var(--accent); }
+  svg text { font:15px system-ui, sans-serif; fill:var(--ink); }
+  pre { background:#fff; border:1px solid var(--line); padding:10px; overflow:auto; font-size:16px; }
+  footer { max-width:1200px; margin:auto; padding:0 24px 40px; color:var(--muted); font-size:16px; }
 </style>
 </head>
 <body>
@@ -481,20 +483,20 @@ function drawSvg(rows) {
   const starts = dated.filter(r => r.startD).map(r => r.startD);
   const lo = Date.UTC((starts.length ? new Date(Math.min(...starts)) : new Date(Math.min(...dated.map(r => r.endD)))).getUTCFullYear(), 0, 1);
   const hi = Date.UTC(new Date(Math.max(...dated.map(r => r.endD))).getUTCFullYear() + 1, 0, 1);
-  const W = 1040, L = 130, R = 90, rowH = 26, top = 26, H = top + dated.length * rowH + 10;
+  const W = 1140, L = 160, R = 110, rowH = 32, top = 30, H = top + dated.length * rowH + 10;
   const x = t => L + (t - lo) / (hi - lo) * (W - L - R);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Timeline of protections">`;
   const yrs = new Date(hi).getUTCFullYear() - new Date(lo).getUTCFullYear(), step = Math.max(1, Math.ceil(yrs / 12));
   for (let y = new Date(lo).getUTCFullYear(); y <= new Date(hi).getUTCFullYear(); y += step) {
     const xx = x(Date.UTC(y, 0, 1));
-    s += `<line x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H}" stroke="#e6e8ec"/><text x="${xx + 2}" y="14">${y}</text>`;
+    s += `<line x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H}" stroke="#b9c0cb"/><text x="${xx + 2}" y="17">${y}</text>`;
   }
   dated.forEach((r, i) => {
     const y = top + i * rowH, x0 = r.startD ? x(+r.startD) : L, x1 = x(+r.endD);
-    const col = r.rule.jurisdiction === "EU" ? "#7a6a2f" : "#1f5f8b";
-    s += `<text x="4" y="${y + 16}">${esc(r.id).slice(0, 18)}</text>
-      <rect x="${x0}" y="${y + 4}" width="${Math.max(2, x1 - x0)}" height="16" rx="3" fill="${col}" opacity="${r.keep ? 0.85 : 0.2}" ${r.startD ? "" : 'stroke-dasharray="4 3" stroke="#555"'}/>
-      <text x="${x1 + 4}" y="${y + 16}">${fmtD(r.endD)}</text>`;
+    const col = r.rule.jurisdiction === "EU" ? "#6b5a1e" : "#0d4a75";
+    s += `<text x="4" y="${y + 21}">${esc(r.id).slice(0, 18)}</text>
+      <rect x="${x0}" y="${y + 5}" width="${Math.max(2, x1 - x0)}" height="22" rx="3" fill="${col}" opacity="${r.keep ? 1 : 0.25}" ${r.startD ? "" : 'stroke-dasharray="4 3" stroke="#222"'}/>
+      <text x="${x1 + 4}" y="${y + 21}">${fmtD(r.endD)}</text>`;
   });
   $("#cal-svg").innerHTML = s + "</svg>" + (dated.some(r => !r.startD) ? '<p class="note">Dashed bars have no start date and are drawn from the left edge.</p>' : "");
 }
