@@ -8,24 +8,34 @@
   :root { --ink:#0b0f17; --muted:#323a48; --line:#9aa3b1; --bg:#ffffff; --card:#fff; --accent:#0d4a75; --warn:#6e3d00; --bad:#8a1c16; }
   * { box-sizing:border-box; }
   body { margin:0; font:18px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:28px 24px 8px; max-width:1200px; margin:auto; }
+  header { padding:28px 24px 8px; max-width:1440px; margin:auto; }
   h1 { font-family:Georgia, serif; font-weight:normal; font-size:34px; margin:0 0 6px; }
   h2 { font-family:Georgia, serif; font-weight:normal; font-size:26px; margin:28px 0 10px; }
   h3 { font-size:19px; margin:22px 0 8px; }
   .sub { color:var(--muted); margin:0; }
   .disclaimer { background:#fff3d6; border:2px solid #c99a3a; color:var(--ink); padding:12px 16px; border-radius:6px; margin:16px 0 0; font-size:17px; }
-  nav { max-width:1200px; margin:16px auto 0; padding:0 24px; display:flex; gap:4px; border-bottom:2px solid var(--line); }
+  nav { max-width:1440px; margin:16px auto 0; padding:0 24px; display:flex; gap:4px; border-bottom:2px solid var(--line); }
   nav button { border:0; background:none; padding:12px 18px; font:inherit; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:4px solid transparent; }
   nav button[aria-selected="true"] { color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
   nav button:hover { color:var(--ink); }
   :focus-visible { outline:3px solid #e08a00; outline-offset:2px; }
-  main { max-width:1200px; margin:auto; padding:8px 24px 60px; }
+  main { max-width:1440px; margin:auto; padding:8px 24px 60px; }
   section[hidden] { display:none; }
   table { border-collapse:collapse; width:100%; background:var(--card); font-size:17px; }
   th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
   th { background:#dfe4ec; color:var(--ink); font-weight:700; }
   input, select, textarea { font:inherit; color:var(--ink); padding:6px 8px; border:1px solid #6b7584; border-radius:4px; width:100%; background:#fff; }
-  #cal-table td:nth-child(2) input { min-width:90px; }
+  .tablewrap { overflow-x:auto; margin:6px 0; }
+  td textarea { display:block; resize:vertical; min-height:2.3em; overflow:hidden; field-sizing:content; line-height:1.4; }
+  .typefull { font-size:15px; color:var(--muted); margin-top:4px; line-height:1.35; }
+  #cal-table { min-width:1300px; }
+  #cal-table td:nth-child(2) { min-width:8em; }
+  #cal-table td:nth-child(3) { min-width:17em; }
+  #cal-table td:nth-child(4) { min-width:10em; }
+  #cal-table td:nth-child(5) { min-width:12em; }
+  #cal-table td:nth-child(6), #cal-table td:nth-child(7) { min-width:10.5em; }
+  #cal-table td:nth-child(8) { min-width:10em; }
+  #fc-disc td:nth-child(2), #fc-feat td:nth-child(2) { min-width:10.5em; width:12em; }
   td.narrow { width:1%; white-space:nowrap; }
   .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:8px 16px; border-radius:4px; cursor:pointer; font:inherit; font-weight:600; }
   .btn.ghost { background:#fff; color:var(--accent); }
@@ -40,7 +50,7 @@
   .q .cons { margin-top:6px; padding-left:10px; border-left:4px solid var(--accent); }
   svg text { font:15px system-ui, sans-serif; fill:var(--ink); }
   pre { background:#fff; border:1px solid var(--line); padding:10px; overflow:auto; font-size:16px; }
-  footer { max-width:1200px; margin:auto; padding:0 24px 40px; color:var(--muted); font-size:16px; }
+  footer { max-width:1440px; margin:auto; padding:0 24px 40px; color:var(--muted); font-size:16px; }
 </style>
 </head>
 <body>
@@ -68,10 +78,10 @@
     <label style="width:auto"><input type="checkbox" id="cal-paed" style="width:auto"> US paediatric exclusivity (+6 months to eligible rows)</label>
     <button class="btn ghost" id="cal-csv">Download CSV</button>
   </div>
-  <table id="cal-table">
+  <div class="tablewrap"><table id="cal-table">
     <thead><tr><th class="narrow">Keep</th><th>ID</th><th>Type</th><th>Covers</th><th>Blocks (competitor action)</th><th>Start</th><th>End</th><th>Source</th><th class="narrow"></th></tr></thead>
     <tbody></tbody>
-  </table>
+  </table></div>
   <h3>Timeline</h3>
   <div id="cal-svg"></div>
   <h3>Binding constraint for each competitor action</h3>
@@ -417,13 +427,13 @@ function typeOptions(sel) {
 function drawCalTable() {
   $("#cal-table tbody").innerHTML = calRows.map((r, i) => `<tr data-i="${i}">
     <td class="narrow"><input type="checkbox" data-k="keep" ${r.keep ? "checked" : ""} style="width:auto"></td>
-    <td><input data-k="id" value="${esc(r.id)}"></td>
-    <td><select data-k="type">${typeOptions(r.type)}</select></td>
-    <td><input data-k="covers" value="${esc(r.covers)}"></td>
-    <td><input data-k="blocks" value="${esc(r.blocks)}" placeholder="${esc(RULES[r.type]?.blocks)}"></td>
+    <td><textarea data-k="id" rows="1">${esc(r.id)}</textarea></td>
+    <td><select data-k="type" title="${esc(RULES[r.type] ? RULES[r.type].jurisdiction + ": " + RULES[r.type].name : "")}">${typeOptions(r.type)}</select><div class="typefull">${esc(RULES[r.type] ? RULES[r.type].jurisdiction + ": " + RULES[r.type].name : "")}</div></td>
+    <td><textarea data-k="covers" rows="1">${esc(r.covers)}</textarea></td>
+    <td><textarea data-k="blocks" rows="1" placeholder="${esc(RULES[r.type]?.blocks)}">${esc(r.blocks)}</textarea></td>
     <td><input type="date" data-k="start" value="${esc(r.start)}"></td>
     <td><input type="date" data-k="end" value="${esc(r.end)}"></td>
-    <td><input data-k="source" value="${esc(r.source)}"></td>
+    <td><textarea data-k="source" rows="1">${esc(r.source)}</textarea></td>
     <td class="narrow"><button class="btn ghost" data-del="${i}" title="Remove row">×</button></td></tr>`).join("");
 }
 $("#cal-table").addEventListener("input", e => {
@@ -501,6 +511,13 @@ function drawSvg(rows) {
   $("#cal-svg").innerHTML = s + "</svg>" + (dated.some(r => !r.startD) ? '<p class="note">Dashed bars have no start date and are drawn from the left edge.</p>' : "");
 }
 
+// textareas in tables wrap long text; grow them to fit and keep them single-paragraph
+function fitAreas(root) { (root || document).querySelectorAll("td textarea").forEach(t => { if (t.offsetParent) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; } }); }
+document.addEventListener("input", e => { if (e.target.matches("td textarea")) fitAreas(e.target.parentNode); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("td textarea")) e.preventDefault(); });
+new MutationObserver(() => fitAreas()).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden"]});
+window.addEventListener("resize", () => fitAreas());
+
 // ================================================================ filing calendar
 let fc = {disc:[], feat:[]};
 const FC_EXAMPLE = {prio:"2027-02-15",
@@ -511,13 +528,13 @@ const FC_EXAMPLE = {prio:"2027-02-15",
         {name:"Patient subgroup from the pilot study", app:"", in:"Full paper on the pilot study"}]};
 function drawFc() {
   $("#fc-disc tbody").innerHTML = fc.disc.map((d, i) => `<tr data-i="${i}" data-t="disc">
-    <td><input data-k="label" value="${esc(d.label)}"></td><td><input type="date" data-k="date" value="${esc(d.date)}"></td>
+    <td><textarea data-k="label" rows="1">${esc(d.label)}</textarea></td><td><input type="date" data-k="date" value="${esc(d.date)}"></td>
     <td class="narrow"><input type="checkbox" data-k="inv" ${d.inv ? "checked" : ""} style="width:auto"></td>
     <td class="narrow"><input type="checkbox" data-k="planned" ${d.planned ? "checked" : ""} style="width:auto"></td>
     <td class="narrow"><button class="btn ghost" data-del="${i}">×</button></td></tr>`).join("");
   $("#fc-feat tbody").innerHTML = fc.feat.map((f, i) => `<tr data-i="${i}" data-t="feat">
-    <td><input data-k="name" value="${esc(f.name)}"></td><td><input type="date" data-k="app" value="${esc(f.app)}"></td>
-    <td><input data-k="in" value="${esc(f.in)}"></td><td class="narrow"><button class="btn ghost" data-del="${i}">×</button></td></tr>`).join("");
+    <td><textarea data-k="name" rows="1">${esc(f.name)}</textarea></td><td><input type="date" data-k="app" value="${esc(f.app)}"></td>
+    <td><textarea data-k="in" rows="1">${esc(f.in)}</textarea></td><td class="narrow"><button class="btn ghost" data-del="${i}">×</button></td></tr>`).join("");
 }
 ["#fc-disc", "#fc-feat"].forEach(sel => {
   $(sel).addEventListener("input", e => {
